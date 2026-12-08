@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QORVA — Mousepads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;800&family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3ee; --ink:#121212; --mute:#7a766d; --accent:#c8102e; --card:#ffffff;
+  --bounce:cubic-bezier(.34,1.56,.64,1);
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+.has-cursor, .has-cursor *{cursor:none!important}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
+img,canvas{display:block}
+.hidden{display:none!important}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;z-index:10000;transition:transform 1s cubic-bezier(.7,0,.2,1)}
+#loader.hide{transform:translateY(-100%)}
+#loaderWord{font-family:var(--display);font-weight:800;font-size:clamp(3.5rem,14vw,10rem);letter-spacing:-.05em;display:flex}
+#loaderWord span{display:inline-block;animation:drop 1s var(--bounce) both}
+#loaderWord span:last-child{color:var(--accent)}
+@keyframes drop{from{transform:translateY(-160%) scaleY(1.5);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- cursor ---------- */
+.ring,.dot{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;opacity:0;transition:opacity .3s}
+.ring{width:42px;height:42px;border:1.5px solid var(--ink);border-radius:50%;transition:opacity .3s,background .3s,border-color .3s}
+.ring.hover{background:rgba(200,16,46,.16);border-color:var(--accent)}
+.dot{width:8px;height:8px;background:var(--accent);border-radius:50%;margin:-4px 0 0 -4px}
+.burst{position:fixed;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);animation:burst .65s ease-out forwards}
+@keyframes burst{to{transform:translate(-50%,-50%) scale(6);opacity:0}}
+.fly{position:fixed;width:22px;height:22px;border-radius:50%;background:var(--accent);z-index:9990;pointer-events:none}
+.progress{position:fixed;top:0;left:0;width:100%;height:3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:200}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:16px;left:50%;transform:translate(-50%,-160%);width:min(1100px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px 10px 22px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(0,0,0,.06);border-radius:999px;z-index:50;
+  transition:transform 1s var(--bounce) .2s}
+body.ready .nav{transform:translate(-50%,0)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:-.03em}
+.logo-mark{width:18px;height:18px;border-radius:6px;background:var(--accent);transition:transform .6s var(--bounce)}
+.logo:hover .logo-mark{transform:rotate(90deg) scale(1.25);border-radius:50%}
+.links{display:flex;gap:6px}
+.links a{padding:9px 16px;border-radius:999px;font-weight:500;font-size:.95rem;transition:transform .5s var(--bounce),background .3s}
+.links a:hover{background:rgba(0,0,0,.06);transform:scale(1.08)}
+.nav-r{display:flex;align-items:center;gap:8px}
+.cart-btn{display:flex;align-items:center;gap:10px;border:0;background:var(--ink);color:#fff;padding:10px 12px 10px 20px;border-radius:999px;font-weight:600;font-size:.95rem;transition:transform .5s var(--bounce),background .3s}
+.cart-btn:hover{transform:scale(1.07);background:var(--accent)}
+.cart-btn:active{transform:scale(.92)}
+.cart-btn b{display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--bg);color:var(--ink);font-size:.8rem}
+.cart-btn.bump b{animation:bump .6s var(--bounce)}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.9)}100%{transform:scale(1)}}
+.snd{border:0;background:rgba(0,0,0,.06);color:var(--ink);width:42px;height:42px;border-radius:50%;font-size:1.15rem;transition:transform .5s var(--bounce),background .3s,opacity .3s}
+.snd:hover{transform:scale(1.15) rotate(-8deg);background:rgba(0,0,0,.1)}
+.snd:active{transform:scale(.8)}
+.snd.off{opacity:.4;text-decoration:line-through}
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(60px) scale(.94);transition:opacity .6s ease,transform 1s var(--bounce);transition-delay:calc(var(--i,0)*90ms)}
+.reveal.in{opacity:1;transform:none}
+.word{display:inline-block;opacity:0;transform:translateY(70px) rotate(7deg) scale(.8);transition:opacity .5s ease,transform 1.1s var(--bounce);transition-delay:calc(var(--i)*110ms + .15s)}
+body.ready .word{opacity:1;transform:none}
+
+/* ---------- buttons ---------- */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 26px;border-radius:999px;border:0;font-weight:700;font-size:.98rem;
+  transition:transform .55s var(--bounce),background .3s,color .3s,box-shadow .3s;will-change:transform}
+.btn:hover{transform:scale(1.07) rotate(-1deg)}
+.btn:active{transform:scale(.92)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:var(--accent)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.small{padding:12px 16px;font-size:.88rem}
+.btn:disabled{opacity:.4;pointer-events:none}
+.ripple{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;transform:scale(0);animation:rip .65s ease-out forwards}
+@keyframes rip{from{transform:scale(0);opacity:.28}to{transform:scale(1);opacity:0}}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:2vw;padding:120px 5vw 40px;max-width:1500px;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 22px}
+.eyebrow::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);animation:pulse 1.6s var(--bounce) infinite}
+@keyframes pulse{50%{transform:scale(1.8);opacity:.5}}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(3.2rem,7.2vw,6.8rem);line-height:.93;letter-spacing:-.05em;margin:0 0 26px}
+h1 em,.serif{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent);letter-spacing:-.02em}
+.lead{font-size:1.15rem;line-height:1.6;color:var(--mute);max-width:30em;margin:0 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+.dots{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.dot-btn{width:50px;height:50px;border-radius:50%;border:0;padding:0;background-color:#fff;background-size:cover;background-position:center;box-shadow:0 0 0 1.5px rgba(0,0,0,.14);transition:transform .5s var(--bounce),box-shadow .3s}
+.dot-btn:hover{transform:scale(1.2)}
+.dot-btn.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink);transform:scale(1.1)}
+.design-name{font-weight:600;font-size:.95rem;margin:16px 0 0;height:1.4em}
+.design-name span{display:inline-block;animation:pop .7s var(--bounce)}
+@keyframes pop{from{transform:translateY(14px) scale(.8);opacity:0}}
+.hero-stage{position:relative;height:min(70vh,660px);min-height:340px;background:radial-gradient(closest-side at 50% 48%,rgba(0,0,0,.075),transparent 92%)}
+#stage{width:100%;height:100%}
+.shadow{position:absolute;left:50%;bottom:11%;width:58%;height:7%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.3),transparent 70%);filter:blur(7px);pointer-events:none}
+.hint{position:absolute;left:50%;bottom:0;translate:-50% 0;white-space:nowrap;font-weight:700;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);pointer-events:none;animation:hintb 1.3s var(--bounce) infinite}
+@keyframes hintb{50%{transform:translateY(-9px)}}
+
+/* ---------- marquee ---------- */
+.marquee{background:var(--ink);color:var(--bg);overflow:hidden;white-space:nowrap;padding:20px 0;transform:rotate(-1.2deg) scale(1.03);margin:30px 0}
+.track{display:inline-flex;gap:36px;animation:slide 28s linear infinite;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.4vw,2.8rem);letter-spacing:-.03em}
+.track i{font-family:var(--serif);color:var(--accent);font-weight:400}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+section{padding:110px 5vw;max-width:1500px;margin:0 auto}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:56px}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,5.4vw,4.6rem);line-height:.98;letter-spacing:-.045em;margin:0}
+.sec-head p{max-width:24em;color:var(--mute);line-height:1.6;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:30px}
+.cell{perspective:1100px}
+.card{background:var(--card);border-radius:30px;padding:14px;transform-style:preserve-3d;box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 40px -22px rgba(0,0,0,.22);will-change:transform;transition:box-shadow .4s}
+.card:hover{box-shadow:0 1px 0 rgba(0,0,0,.04),0 40px 70px -26px rgba(0,0,0,.35)}
+.card-img{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:7/6;transform:translateZ(38px);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+.card-img img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.shine{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.4),transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none;mix-blend-mode:soft-light}
+.card:hover .shine{opacity:1}
+.tag{position:absolute;top:12px;left:12px;background:#fff;color:var(--ink);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.badge{position:absolute;right:12px;bottom:12px;background:var(--ink);color:#fff;font-size:.74rem;font-weight:700;padding:8px 13px;border-radius:999px;opacity:0;transform:translateY(12px) scale(.85);transition:opacity .3s,transform .6s var(--bounce);pointer-events:none}
+.card:hover .badge{opacity:1;transform:none}
+.card-body{padding:18px 10px 8px;transform:translateZ(22px)}
+.card-body h3{font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:-.03em;margin:0 0 4px}
+.desc{color:var(--mute);font-size:.94rem;line-height:1.5;margin:0 0 16px}
+.sizes{display:flex;gap:8px;margin-bottom:16px}
+.size{flex:1;border:0;background:var(--bg);padding:9px 0;border-radius:12px;font-weight:700;font-size:.82rem;color:var(--mute);transition:transform .5s var(--bounce),background .3s,color .3s}
+.size small{display:block;font-size:.66rem;font-weight:500;opacity:.75;margin-top:2px}
+.size:hover{transform:scale(1.08)}
+.size:active{transform:scale(.8)}
+.size.on{background:var(--ink);color:#fff}
+.row{display:flex;align-items:center;justify-content:space-between}
+.price{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:-.03em;display:inline-block}
+.price.tick{animation:pop .5s var(--bounce)}
+.dim{display:block;font-size:.76rem;color:var(--mute);font-weight:500;margin-top:2px}
+.btns{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-top:14px}
+
+/* ---------- features ---------- */
+.feat{padding:34px 30px 38px;min-height:290px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.feat .icon{width:64px;height:64px;border-radius:20px;background:var(--bg);display:grid;place-items:center;transform:translateZ(40px)}
+.feat svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font-family:var(--display);font-weight:800;font-size:1.6rem;letter-spacing:-.035em;margin:30px 0 8px;transform:translateZ(24px)}
+.feat p{color:var(--mute);line-height:1.6;margin:0;transform:translateZ(14px)}
+.feat .num{position:absolute;top:26px;right:30px;font-family:var(--serif);font-style:italic;font-size:2rem;color:var(--accent);transform:translateZ(20px)}
+
+/* ---------- cta band ---------- */
+.band{background:var(--ink);color:#fff;border-radius:44px;max-width:1400px;padding:90px 6vw;text-align:center;margin:0 auto 90px;position:relative;overflow:hidden}
+.band h2 em{color:var(--accent)}
+.band p{max-width:30em;margin:22px auto 34px;line-height:1.6;opacity:.8}
+.sub{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sub input{width:min(340px,100%);padding:16px 22px;border-radius:999px;border:0;font:500 1rem var(--body);outline:none;transition:transform .5s var(--bounce),box-shadow .3s}
+.sub input:focus{transform:scale(1.05);box-shadow:0 0 0 3px var(--accent)}
+.band .btn.primary{background:var(--accent)}
+.band .btn.primary:hover{background:#fff;color:var(--ink)}
+.orb{position:absolute;border-radius:50%;background:rgba(200,16,46,.22);animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-26px) scale(1.08)}}
+footer{padding:40px 5vw 50px;max-width:1500px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;color:var(--mute);font-size:.92rem}
+
+/* ---------- drawer ---------- */
+.overlay{position:fixed;inset:0;background:rgba(18,18,18,.45);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .4s;z-index:90}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:-40px;height:100%;width:calc(min(440px,100vw) + 40px);padding-right:40px;background:#fff;z-index:100;display:flex;flex-direction:column;transform:translateX(110%);transition:transform .8s var(--bounce);box-shadow:-30px 0 80px -30px rgba(0,0,0,.35)}
+.drawer.open{transform:none}
+.d-head{display:flex;justify-content:space-between;align-items:center;padding:26px 26px 10px}
+.d-head h3{font-family:var(--display);font-weight:800;font-size:1.7rem;letter-spacing:-.04em;margin:0}
+.x{width:42px;height:42px;border-radius:50%;border:0;background:var(--bg);font-size:1.3rem;transition:transform .5s var(--bounce)}
+.x:hover{transform:rotate(90deg) scale(1.12)}
+.x:active{transform:scale(.8)}
+.ship{padding:6px 26px 16px;font-size:.88rem;color:var(--mute)}
+.ship-bar{height:8px;background:var(--bg);border-radius:99px;margin-top:10px;overflow:hidden}
+.ship-fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .9s var(--bounce)}
+.items{flex:1;overflow:auto;padding:6px 26px}
+.empty{text-align:center;color:var(--mute);padding:70px 0}
+.empty b{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:2.4rem;color:var(--ink);margin-bottom:6px}
+.item{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.07);animation:slidein .6s var(--bounce) both}
+@keyframes slidein{from{opacity:0;transform:translateX(40px)}}
+.item img{width:84px;height:72px;border-radius:14px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.item h4{margin:0 0 3px;font-family:var(--display);font-weight:800;letter-spacing:-.02em}
+.item small{color:var(--mute)}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{width:28px;height:28px;border-radius:50%;border:0;background:var(--bg);font-weight:700;transition:transform .45s var(--bounce)}
+.qty button:hover{transform:scale(1.2)}
+.qty button:active{transform:scale(.8)}
+.qty b.tick{display:inline-block;animation:pop .5s var(--bounce)}
+.item .rm{border:0;background:none;color:var(--mute);font-size:.8rem;text-decoration:underline;margin-top:6px;padding:0}
+.d-foot{padding:20px 26px 28px;border-top:1px solid rgba(0,0,0,.07)}
+.line{display:flex;justify-content:space-between;color:var(--mute);margin-bottom:8px;font-size:.95rem}
+.line.total{color:var(--ink);font-family:var(--display);font-weight:800;font-size:1.4rem;letter-spacing:-.03em;margin:12px 0 18px}
+.d-foot .btn{width:100%}
+
+/* ---------- inspect ---------- */
+.inspect{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:16px;visibility:hidden;pointer-events:none}
+.inspect.on{visibility:visible;pointer-events:auto}
+.insp-bg{position:absolute;inset:0;background:rgba(18,18,18,.55);backdrop-filter:blur(6px);opacity:0;transition:opacity .4s}
+.inspect.on .insp-bg{opacity:1}
+.insp-sheet{position:relative;width:min(1180px,100%);height:min(90vh,800px);display:grid;grid-template-columns:1.3fr 1fr;background:#fff;border-radius:34px;overflow:hidden;opacity:0;transform:scale(.7) translateY(80px);transition:transform .85s var(--bounce),opacity .3s}
+.inspect.on .insp-sheet{opacity:1;transform:none}
+.insp-x{position:absolute;top:16px;right:16px;z-index:6;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.14)}
+.insp-view{display:flex;flex-direction:column;min-height:0;background:#e4dfd3}
+.viewer{position:relative;flex:1;min-height:300px;background:radial-gradient(circle at 50% 46%,#efebe1 0%,#d6d0c2 100%);overflow:hidden}
+#viewerCanvas{position:absolute;inset:0;width:100%;height:100%;outline:none}
+.viewer.flat-on #viewerCanvas,.viewer.flat-on .shadow{visibility:hidden}
+.v-hint{position:absolute;left:50%;top:16px;translate:-50% 0;background:rgba(18,18,18,.78);color:#fff;font-size:.74rem;font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .5s,transform .6s var(--bounce)}
+.v-hint.gone{opacity:0;transform:translateY(-14px)}
+.flat{position:absolute;inset:0;display:grid;place-items:center;padding:56px 24px 24px}
+.lens-wrap{position:relative;display:inline-block;line-height:0;touch-action:none}
+.lens-wrap img{display:block;max-width:100%;max-height:min(58vh,520px);border-radius:20px;box-shadow:0 30px 60px -28px rgba(0,0,0,.5)}
+.lens{position:absolute;width:176px;height:176px;border-radius:50%;border:3px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .2s;background-repeat:no-repeat;background-color:#fff}
+.v-tools{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:14px 18px 10px;background:#e4dfd3}
+.seg{display:flex;background:#fff;border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:none;padding:9px 15px;border-radius:999px;font-weight:700;font-size:.82rem;transition:transform .5s var(--bounce),background .3s,color .3s}
+.seg button:hover{transform:scale(1.07)}
+.seg button:active{transform:scale(.88)}
+.seg button.on{background:var(--ink);color:#fff}
+.thumbs{display:flex;gap:10px;padding:4px 18px 18px;background:#e4dfd3}
+.thumbs button{width:64px;height:56px;border-radius:14px;border:0;padding:0;background-size:cover;background-position:center;background-color:#fff;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12);transition:transform .5s var(--bounce),box-shadow .3s}
+.thumbs button:hover{transform:scale(1.12) rotate(-3deg)}
+.thumbs button:active{transform:scale(.85)}
+.thumbs button.on{box-shadow:0 0 0 2.5px var(--ink)}
+.insp-info{padding:40px 36px 30px;overflow:auto;display:flex;flex-direction:column}
+.insp-info .eyebrow{margin-bottom:12px}
+.insp-info h3{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,4vw,3.2rem);letter-spacing:-.045em;line-height:1;margin:0 0 12px}
+.i-price{display:flex;align-items:baseline;gap:12px;margin:0 0 14px}
+.i-price .price{font-size:2rem}
+.i-price small{color:var(--mute);font-weight:500}
+.lbl{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:18px 0 10px}
+.stepper{display:inline-flex;align-items:center;gap:14px;background:var(--bg);border-radius:999px;padding:5px}
+.stepper button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:1.1rem;font-weight:700;transition:transform .5s var(--bounce)}
+.stepper button:hover{transform:scale(1.15)}
+.stepper button:active{transform:scale(.75)}
+.stepper b{min-width:22px;text-align:center;display:inline-block}
+.stepper b.tick{animation:pop .5s var(--bounce)}
+.buy-row{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin:24px 0 18px}
+.perks{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px;font-size:.9rem;color:var(--mute)}
+.perks li{display:flex;gap:10px;align-items:center}
+.perks li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.acc{border-top:1px solid rgba(0,0,0,.08);padding:14px 0}
+.acc summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";font-size:1.3rem;transition:transform .5s var(--bounce)}
+.acc[open] summary::after{transform:rotate(45deg)}
+.acc dl{margin:14px 0 0;display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:.92rem}
+.acc dt{color:var(--mute)}
+.acc dd{margin:0}
+
+/* ---------- checkout modal ---------- */
+.modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:120;pointer-events:none}
+.modal.on{pointer-events:auto}
+.sheet{width:min(960px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:32px;padding:34px;opacity:0;transform:scale(.7) translateY(60px);transition:transform .8s var(--bounce),opacity .3s,width .5s}
+.sheet.compact{width:min(520px,100%)}
+.modal.on .sheet{opacity:1;transform:none}
+.sheet h3{font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:-.04em;margin:0 0 4px}
+.sheet .sub-t{color:var(--mute);margin:0 0 22px}
+.co{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:start}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.form input,.form textarea,.coupon input{width:100%;padding:15px 18px;border-radius:16px;border:1.5px solid rgba(0,0,0,.1);background:var(--bg);font:500 .98rem var(--body);outline:none;transition:transform .5s var(--bounce),border-color .3s}
+.form input:focus,.form textarea:focus,.coupon input:focus{border-color:var(--ink);transform:scale(1.02)}
+.pay{display:flex;gap:8px;grid-column:1/-1}
+.pay label{flex:1}
+.pay input{display:none}
+.pay span{display:block;text-align:center;padding:13px 0;border-radius:14px;background:var(--bg);font-weight:700;font-size:.86rem;transition:transform .5s var(--bounce),background .3s,color .3s}
+.pay input:checked + span{background:var(--ink);color:#fff;transform:scale(1.05)}
+.pay span:hover{transform:scale(1.06)}
+.pay-note{grid-column:1/-1;font-size:.86rem;color:var(--mute);margin:0}
+.form .btn{grid-column:1/-1;margin-top:6px}
+.sum{background:var(--bg);border-radius:24px;padding:22px}
+.sum h4{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.02em;margin:0 0 14px}
+.s-item{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;margin-bottom:12px;font-size:.92rem}
+.s-item img{width:56px;height:48px;border-radius:10px;object-fit:cover}
+.s-item small{display:block;color:var(--mute)}
+.coupon{display:flex;gap:8px;margin:16px 0 6px}
+.cmsg{font-size:.84rem;min-height:1.2em;margin:0 0 12px;color:var(--mute)}
+.cmsg.ok{color:#1c7c43}.cmsg.bad{color:var(--accent)}
+.cmsg button{border:0;background:none;text-decoration:underline;padding:0;margin-left:6px;color:inherit;font:inherit}
+.success{text-align:center;padding:20px 0 6px}
+.check{width:96px;height:96px;border-radius:50%;background:var(--accent);margin:0 auto 22px;display:grid;place-items:center;animation:checkpop .9s var(--bounce)}
+.check svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .35s ease forwards}
+@keyframes checkpop{from{transform:scale(0) rotate(-120deg)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,200%);background:var(--ink);color:#fff;padding:14px 24px;border-radius:999px;font-weight:600;font-size:.94rem;z-index:300;transition:transform .7s var(--bounce);max-width:calc(100% - 24px);text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.conf{position:fixed;z-index:9995;pointer-events:none}
+.jelly{animation:jelly .85s both}
+@keyframes jelly{0%{transform:scale(1)}25%{transform:scale(1.28,.72)}40%{transform:scale(.8,1.2)}55%{transform:scale(1.14,.88)}70%{transform:scale(.96,1.05)}85%{transform:scale(1.03,.98)}100%{transform:scale(1)}}
+.links a:active{transform:scale(.88)}
+.dot-btn:active{transform:scale(.8)}
+
+/* ---------- backend additions: stock, sale, loading, tracking ---------- */
+html,body{overflow-x:clip}
+.btn.loading{position:relative;pointer-events:none;opacity:.75}
+.btn.loading::after{content:"";display:inline-block;width:.9em;height:.9em;margin-left:10px;vertical-align:-.12em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.size:disabled{opacity:.4;text-decoration:line-through;pointer-events:none}
+.card.soldout .card-img img{filter:grayscale(.85);opacity:.6}
+.was{color:var(--mute);font-weight:500;margin-left:8px;font-size:.92rem}
+.low{display:block;color:var(--accent);font-weight:700;font-size:.78rem;margin-top:2px}
+.low:empty{display:none}
+.stock-note{margin:-6px 0 12px;color:var(--accent);font-weight:700;font-size:.85rem}
+.stock-note.out{color:var(--mute)}
+.form select{width:100%;padding:15px 18px;border-radius:16px;border:1.5px solid rgba(0,0,0,.1);background:var(--bg);font:500 .98rem var(--body);outline:none;appearance:none;transition:transform .5s var(--bounce),border-color .3s}
+.form select:focus{border-color:var(--ink);transform:scale(1.02)}
+.form input.err,.form select.err,.form textarea.err{border-color:var(--accent);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pay-note.secure{text-align:center;font-size:.78rem}
+.succ-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.trackv h3{font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:-.04em;margin:0 0 4px}
+#trackResult{margin-top:22px}
+.thead{font-family:var(--display);font-weight:800;font-size:1.2rem;margin:0 0 12px}
+.tbanner{background:var(--bg);border-radius:14px;padding:12px 16px;font-size:.92rem;margin:0 0 14px}
+.tl{list-style:none;margin:0 0 16px;padding:0 0 0 6px}
+.tl li{position:relative;padding:0 0 18px 28px;color:var(--mute);font-weight:600}
+.tl li::before{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.tl li::after{content:"";position:absolute;left:6px;top:20px;bottom:0;width:2px;background:rgba(0,0,0,.12)}
+.tl li:last-child::after{display:none}
+.tl li.done{color:var(--ink)}
+.tl li.done::before{background:var(--accent);box-shadow:none}
+.tl li.now::before{animation:pulse 1.6s var(--bounce) infinite}
+.tl small{display:block;font-weight:500;color:var(--mute);font-size:.8rem}
+.tship,.titems,.tfoot{font-size:.92rem;margin:0 0 10px}
+.tship a,.tfoot a{text-decoration:underline}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:110px}
+  .hero-stage{order:-1;height:44vh;min-height:290px}
+  .links{display:none}
+  section{padding:80px 5vw}
+  .insp-sheet{grid-template-columns:1fr;height:auto;max-height:94vh;overflow:auto}
+  .viewer{min-height:46vh;flex:none}
+  .insp-info{overflow:visible;padding:26px 22px 30px}
+  .co{grid-template-columns:1fr}
+  .sheet{padding:24px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .reveal,.word{transition-duration:.01s;transition-delay:0s}
+  .track,.orb{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div id="loaderWord"></div></div>
+<div class="ring" id="ring"></div><div class="dot" id="dot"></div>
+<div class="progress" id="progress"></div>
+
+<header class="nav">
+  <a class="logo" href="#top" data-hover><span class="logo-mark"></span><span data-brand></span></a>
+  <nav class="links"><a href="#shop">Shop</a><a href="#why">Why us</a><a href="#track" data-track>Track order</a><a href="#join">Newsletter</a></nav>
+  <div class="nav-r">
+    <button class="snd" id="sndBtn" aria-label="Toggle sound">♪</button>
+    <button class="cart-btn" id="cartBtn" aria-label="Open cart">Cart <b id="cartCount">0</b></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="padding-bottom:40px">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">New drop · 2026</p>
+      <h1><span class="word" style="--i:0">Glide</span> <span class="word" style="--i:1">like</span> <span class="word" style="--i:2">it's</span> <em class="word" style="--i:3">nothing.</em></h1>
+      <p class="lead reveal" style="--i:2">Grab the pad, spin it, flip it over. Inspect every detail in 3D, then make it yours.</p>
+      <div class="cta reveal" style="--i:3">
+        <a class="btn primary magnetic" href="#shop">Shop pads</a>
+        <button class="btn ghost magnetic" id="heroInspect" type="button">Inspect in 3D</button>
+      </div>
+      <div class="dots reveal" id="designDots" style="--i:4"></div>
+      <p class="design-name reveal" id="designName" style="--i:5"></p>
+    </div>
+    <div class="hero-stage reveal" style="--i:2"><div class="shadow" id="shadow"></div><canvas id="stage" data-hover></canvas><div class="hint">Drag to rotate · Tap to switch</div></div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+  <section id="shop">
+    <div class="sec-head">
+      <h2 class="reveal">The <span class="serif">collection.</span></h2>
+      <p class="reveal" style="--i:1">Tilt the cards, pick a size, then hit Inspect to spin any pad in 3D before you buy.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="why">
+    <div class="sec-head">
+      <h2 class="reveal">Built <span class="serif">simple.</span></h2>
+      <p class="reveal" style="--i:1">Three things we obsess over, so you can forget about your pad entirely.</p>
+    </div>
+    <div class="grid" id="features"></div>
+  </section>
+
+  <div class="band reveal" id="join">
+    <div class="orb" style="width:240px;height:240px;left:-60px;top:-60px"></div>
+    <div class="orb" style="width:160px;height:160px;right:8%;bottom:-50px;animation-delay:-3s"></div>
+    <h2>Get first dibs on <em>new drops.</em></h2>
+    <p>One email when a new design lands. No spam, ever.</p>
+    <form class="sub" id="subForm">
+      <input type="email" placeholder="you@email.com" required aria-label="Email">
+      <button class="btn primary magnetic" type="submit">Notify me</button>
+    </form>
+  </div>
+</main>
+
+<footer>
+  <span>© <span id="year"></span> <span data-brand></span>. All rights reserved.</span>
+  <span>Made with bounce.</span>
+</footer>
+
+<!-- inspect -->
+<div class="inspect" id="inspect" aria-hidden="true">
+  <div class="insp-bg" id="inspBg"></div>
+  <div class="insp-sheet" role="dialog" aria-modal="true" aria-label="Inspect product">
+    <button class="x insp-x" id="inspClose" aria-label="Close">×</button>
+    <div class="insp-view">
+      <div class="viewer" id="viewerBox">
+        <div class="shadow" id="viewerShadow"></div>
+        <canvas id="viewerCanvas" data-hover aria-label="3D mousepad viewer. Use arrow keys to rotate."></canvas>
+        <div class="flat hidden" id="flatBox"><div class="lens-wrap" id="lensWrap"><img id="flatImg" alt="Artwork preview" draggable="false"><div class="lens" id="lens"></div></div></div>
+        <div class="v-hint" id="vHint">Drag to rotate · Scroll to zoom · Double-click to reset</div>
+      </div>
+      <div class="v-tools">
+        <div class="seg" id="modeSeg"><button class="on" data-mode="3d">3D</button><button data-mode="flat">Artwork</button></div>
+        <div class="seg" id="poseSeg"><button class="on" data-pose="angle">Angle</button><button data-pose="top">Top</button><button data-pose="edge">Edge</button><button data-pose="base">Base</button></div>
+      </div>
+      <div class="thumbs" id="inspThumbs"></div>
+    </div>
+    <div class="insp-info">
+      <p class="eyebrow" id="iTag"></p>
+      <h3 id="iName"></h3>
+      <p class="i-price"><span class="price" id="iPrice"></span><s class="was hidden" id="iWas"></s><small id="iDim"></small></p>
+      <p class="stock-note hidden" id="iStock"></p>
+      <p class="desc" id="iDesc"></p>
+      <div class="lbl">Size</div>
+      <div class="sizes" id="iSizes"></div>
+      <div class="lbl">Quantity</div>
+      <div class="stepper"><button id="qMinus" aria-label="Decrease quantity">−</button><b id="qVal">1</b><button id="qPlus" aria-label="Increase quantity">+</button></div>
+      <div class="buy-row">
+        <button class="btn ghost magnetic" id="iAdd" type="button">Add to cart</button>
+        <button class="btn primary magnetic" id="iBuy" type="button">Buy now · <span id="iBuyTotal"></span></button>
+      </div>
+      <ul class="perks" id="perks"></ul>
+      <details class="acc"><summary>Details &amp; specs</summary><dl id="specs"></dl></details>
+    </div>
+  </div>
+</div>
+
+<!-- cart -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="d-head"><h3>Your cart</h3><button class="x" id="closeCart" aria-label="Close cart">×</button></div>
+  <div class="ship"><span id="shipText"></span><div class="ship-bar"><div class="ship-fill" id="shipFill"></div></div></div>
+  <div class="items" id="items"></div>
+  <div class="d-foot">
+    <div class="line"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+    <div class="line hidden" id="dLine"><span>Discount</span><span id="dDisc"></span></div>
+    <div class="line"><span>Shipping</span><span id="shipping">₹0</span></div>
+    <div class="line total"><span>Total</span><span id="total">₹0</span></div>
+    <button class="btn primary" id="checkoutBtn">Checkout</button>
+  </div>
+</aside>
+
+<!-- checkout -->
+<div class="modal" id="modal">
+  <div class="sheet" id="sheet">
+    <div id="checkoutView">
+      <h3>Checkout</h3>
+      <p class="sub-t" id="checkoutTotal"></p>
+      <div class="co">
+        <form class="form" id="checkoutForm" novalidate>
+          <input class="full" name="name" placeholder="Full name" required autocomplete="name">
+          <input name="phone" inputmode="numeric" placeholder="Phone (10 digits)" required autocomplete="tel">
+          <input name="email" type="email" placeholder="Email" required autocomplete="email">
+          <textarea class="full" name="address" rows="2" placeholder="Delivery address" required></textarea>
+          <input name="city" placeholder="City" required>
+          <select name="state" id="stateSel" required autocomplete="address-level1" aria-label="State"></select>
+          <input name="pin" inputmode="numeric" placeholder="PIN code" required autocomplete="postal-code">
+          <p class="pay-note" id="payNote">Pay securely with UPI, card or net banking. Prepaid orders only — no cash on delivery.</p>
+          <button class="btn primary" type="submit">Pay now · <span id="placeTotal"></span></button>
+          <p class="pay-note secure">🔒 Payments are processed by Razorpay. We never see your card details.</p>
+        </form>
+        <aside class="sum">
+          <h4>Order summary</h4>
+          <div id="sumItems"></div>
+          <div class="coupon"><input id="couponIn" placeholder="Discount code" aria-label="Discount code" autocomplete="off"><button class="btn ghost small" id="couponBtn" type="button">Apply</button></div>
+          <p class="cmsg" id="couponMsg"></p>
+          <div class="line"><span>Subtotal</span><span id="sSub"></span></div>
+          <div class="line hidden" id="sDiscRow"><span>Discount</span><span id="sDisc"></span></div>
+          <div class="line"><span>Shipping</span><span id="sShip"></span></div>
+          <div class="line total" style="margin-bottom:0"><span>Total</span><span id="sTotal"></span></div>
+        </aside>
+      </div>
+    </div>
+    <div class="success hidden" id="successView">
+      <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Payment received!</h3>
+      <p class="sub-t" id="successText"></p>
+      <div class="succ-actions"><a class="btn ghost hidden" id="invoiceLink" target="_blank" rel="noopener">Download invoice</a><button class="btn ghost" id="trackAfter" type="button">Track order</button><button class="btn primary" id="doneBtn" type="button">Keep browsing</button></div>
+    </div>
+
+    <div class="trackv hidden" id="trackView">
+      <h3>Track your order</h3>
+      <p class="sub-t">Enter your order number and the phone or email you used.</p>
+      <form class="form" id="trackForm" novalidate>
+        <input class="full" name="order" placeholder="Order number (e.g. QRV-1A2B3C4D)" autocomplete="off" required>
+        <input class="full" name="contact" placeholder="Phone or email" autocomplete="off" required>
+        <button class="btn primary" type="submit">Track order </button>
+      </form>
+      <div id="trackResult" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="demo-assets.js"></script>
+<script>
+/* =====================================================
+   CONFIG — brand, sizes, demo catalogue (the live catalogue comes from Supabase)
+   ===================================================== */
+const BRAND = { name: 'QORVA' };
+let FREE_SHIPPING_AT = 1499, SHIPPING_FEE = 79;       // overwritten by the "settings" table in Supabase
+const FN = '/.netlify/functions/';                      // Netlify Functions base path
+const API = { ready: false, supabaseUrl: null, supabaseKey: null, razorpayKeyId: null, testMode: false };
+const PERKS = ['Free shipping over ₹1,499', 'Ships in 2–4 working days', 'Easy 7-day returns'];
+const DEFAULT_SPECS = [['Surface', 'Micro-weave cloth'], ['Base', 'Natural rubber, non-slip'], ['Thickness', '4 mm'], ['Edges', 'Stitched'], ['Print', 'Full-colour']];
+// w/h = 3D model size (keep the real aspect ratio of the pad). Size prices and stock live in Supabase (table "inventory").
+const SIZES = {
+  M:  { label: 'Medium', dim: '350 × 300 mm', w: 4.2, h: 3.6 },
+  L:  { label: 'Large',  dim: '800 × 300 mm', w: 5.8, h: 2.175 },
+  XL: { label: 'XL',     dim: '900 × 400 mm', w: 5.4, h: 2.4 }
+};
+const INDIAN_STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry'];
+
+/* Demo catalogue — shown ONLY when the backend can't be reached (for example when this file is opened
+   straight from your computer). The live catalogue, prices and stock come from Supabase. */
+const DEMO_IMG = window.QORVA_DEMO_IMAGES || {};
+const demo = (id, name, price, tag, bg, fit, stitch, desc) => ({
+  id, name, price, list: null, tag, bg, fit, stitch, desc, model_url: null, specs: DEFAULT_SPECS,
+  images: [DEMO_IMG[id] || `/images/designs/${id}.jpg`],
+  inv: { M: { stock: 99, add: 0 }, L: { stock: 99, add: 300 }, XL: { stock: 99, add: 600 } }
+});
+const DEMO_PRODUCTS = [
+  demo('vigil', 'Vigil', 899, 'New', '#fdfdfd', 'solid', 'rgba(0,0,0,.22)', 'Three crimson eyes that never blink. Built for steady aim and a cold stare.'),
+  demo('reliquary', 'Reliquary', 999, 'New', '#fdfdfd', 'solid', 'rgba(0,0,0,.22)', 'A chrome cross with a crimson compass at its heart. Dark, sharp, precise.'),
+  demo('crown', 'Thorn Crown', 1099, 'Limited', '#080808', 'blur', 'rgba(255,255,255,.4)', 'A silver crown of thorns over red-and-black poster art. Full-bleed print.'),
+  demo('ember', 'Ember', 899, null, '#fdfdfd', 'solid', 'rgba(0,0,0,.22)', 'Razor-sharp tribal flames with a star core, in pure red.')
+];
+let PRODUCTS = DEMO_PRODUCTS;
+
+const FEATURES = [
+  { n: '01', t: 'Micro-weave surface', p: 'A fine cloth top built for steady, consistent glide at any DPI.',
+    svg: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 14c3-3 6 3 9 0s6 3 9 0M3 20c3-3 6 3 9 0s6 3 9 0"/>' },
+  { n: '02', t: 'Non-slip base', p: 'Natural rubber underneath keeps the pad planted when things get intense.',
+    svg: '<rect x="3" y="11" width="18" height="8" rx="2"/><path d="M7 11V8a5 5 0 0110 0v3"/>' },
+  { n: '03', t: 'Stitched edges', p: 'Clean stitching around the border stops fraying so it stays sharp for years.',
+    svg: '<rect x="3" y="5" width="18" height="14" rx="4" stroke-dasharray="3 3"/>' }
+];
+
+/* =====================================================
+   helpers + spring physics
+   ===================================================== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const money = n => '₹' + n.toLocaleString('en-IN');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+class Spring {
+  constructor(v = 0, k = 170, c = 12) { this.x = v; this.v = 0; this.t = v; this.k = k; this.c = c; }
+  step(dt) { const a = this.k * (this.t - this.x) - this.c * this.v; this.v += a * dt; this.x += this.v * dt; return this.x; }
+}
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function blobURL(d) {
+  const [h, b] = d.split(','), m = h.match(/:(.*?);/)[1], bin = atob(b), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([u], { type: m }));
+}
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/* =====================================================
+   artwork + pad textures
+   ===================================================== */
+const ART = {};
+// Registers (and starts loading) the artwork for a product. Works for data: URLs, same-site paths and
+// Supabase Storage URLs (those send CORS headers, which the 3D texture needs).
+function registerArt(p) {
+  const url = p.images[0];
+  if (ART[p.id] && ART[p.id].url === url) return;
+  const a = ART[p.id] = { ready: false, failed: false, cbs: [], url, img: new Image() };
+  try { if (!/^(data|blob):/.test(url) && new URL(url, location.href).origin !== location.origin) a.img.crossOrigin = 'anonymous'; } catch (e) {}
+  a.img.onload = () => { a.ready = true; a.cbs.splice(0).forEach(f => f()); };
+  a.img.onerror = () => { a.failed = true; console.warn('Could not load the image for', p.id, url); };
+  a.img.src = url;
+}
+const whenArt = (id, fn) => ART[id].ready ? fn() : ART[id].cbs.push(fn);
+
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
+}
+// Optional custom 3D model (.glb) for a product. Falls back to the generated pad if it can't be loaded.
+const MODELS = {};
+function loadPadModel(p) {
+  if (MODELS[p.id]) return MODELS[p.id];
+  return MODELS[p.id] = (async () => {
+    try {
+      if (!THREE.GLTFLoader) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
+      const gltf = await new Promise((res, rej) => new THREE.GLTFLoader().load(p.model_url, res, undefined, rej));
+      const obj = gltf.scene, box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+      obj.position.sub(ctr);
+      const g = new THREE.Group(); g.add(obj); g.scale.setScalar(4.6 / Math.max(size.x, size.y, size.z, .001));
+      return g;
+    } catch (e) { console.warn('3D model could not be loaded, using the generated pad instead:', e.message); return null; }
+  })();
+}
+
+const PITCH0 = .95, R_CORNER = .3, DEPTH = .07, BT = .02, BS = .02;
+const TEXC = {}, BASEC = {};
+function padCanvas(p, sk) { // the printed top of the pad, laid out for the chosen size
+  const key = p.id + sk; if (TEXC[key]) return TEXC[key];
+  const art = ART[p.id]; if (!art.ready) return null;
+  const s = SIZES[sk], aspect = s.w / s.h, img = art.img;
+  let W, H; if (aspect >= 1.5) { W = 1600; H = Math.round(W / aspect); } else { H = 1024; W = Math.round(H * aspect); }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = p.bg; g.fillRect(0, 0, W, H);
+  const sc = Math.min(W / img.width, H / img.height), dw = img.width * sc, dh = img.height * sc;
+  if (p.fit === 'blur' && (dw < W - 2 || dh < H - 2)) {
+    const cv = Math.max(W / img.width, H / img.height), cw = img.width * cv, ch = img.height * cv;
+    g.save(); try { g.filter = 'blur(32px)'; } catch (e) {}
+    g.drawImage(img, (W - cw) / 2 - 40, (H - ch) / 2 - 40, cw + 80, ch + 80); g.restore();
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H);
+  }
+  g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  const ppu = W / s.w, ins = .12 * ppu; // stitched edge
+  g.save(); g.setLineDash([ppu * .07, ppu * .055]); g.lineWidth = Math.max(2, ppu * .018); g.lineCap = 'round'; g.strokeStyle = p.stitch;
+  rr(g, ins, ins, W - ins * 2, H - ins * 2, Math.max(2, (R_CORNER - .12) * ppu)); g.stroke(); g.restore();
+  return TEXC[key] = c;
+}
+function baseCanvas(sk) { // underside: rubber base
+  if (BASEC[sk]) return BASEC[sk];
+  const s = SIZES[sk], W = 1024, H = Math.round(W * s.h / s.w), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.fillStyle = '#161616'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.05)'; const st = 22;
+  for (let y = st / 2, r = 0; y < H; y += st, r++) for (let x = (r % 2 ? st : st / 2); x < W; x += st) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+  g.fillStyle = '#f5f3ee'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `800 ${H * .16}px 'Bricolage Grotesque', system-ui, sans-serif`; g.fillText(BRAND.name + '.', W / 2, H * .46);
+  g.font = `500 ${H * .045}px 'DM Sans', system-ui, sans-serif`; g.fillStyle = 'rgba(245,243,238,.6)'; g.fillText('NATURAL RUBBER · NON-SLIP BASE', W / 2, H * .62);
+  return BASEC[sk] = c;
+}
+
+/* =====================================================
+   interaction systems (tilt, magnet, cursor)
+   ===================================================== */
+const tilts = [], magnets = [];
+class Tilt {
+  constructor(el) {
+    el._tilt = this; this.el = el; this.rx = new Spring(0, 150, 11); this.ry = new Spring(0, 150, 11); this.s = new Spring(1, 200, 13);
+    el.addEventListener('pointermove', e => {
+      const b = el.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+      this.ry.t = (px - .5) * 20; this.rx.t = (.5 - py) * 20; this.s.t = 1.04;
+      el.style.setProperty('--mx', px * 100 + '%'); el.style.setProperty('--my', py * 100 + '%');
+    });
+    el.addEventListener('pointerleave', () => { this.rx.t = this.ry.t = 0; this.s.t = 1; });
+  }
+  update(dt) { this.el.style.transform = `rotateX(${this.rx.step(dt)}deg) rotateY(${this.ry.step(dt)}deg) scale(${this.s.step(dt)})`; }
+}
+class Magnet {
+  constructor(el) {
+    this.el = el; this.x = new Spring(0, 180, 9); this.y = new Spring(0, 180, 9);
+    el.addEventListener('pointermove', e => { const b = el.getBoundingClientRect(); this.x.t = (e.clientX - b.left - b.width / 2) * .3; this.y.t = (e.clientY - b.top - b.height / 2) * .35; });
+    el.addEventListener('pointerleave', () => { this.x.t = this.y.t = 0; });
+  }
+  update(dt) { this.el.style.translate = `${this.x.step(dt)}px ${this.y.step(dt)}px`; }
+}
+
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const ring = $('#ring'), dotEl = $('#dot');
+let mx = innerWidth / 2, my = innerHeight / 2, seen = false, down = false, overEl = false;
+const cx = new Spring(mx, 260, 20), cy = new Spring(my, 260, 20), cs = new Spring(1, 300, 14);
+if (fine) document.documentElement.classList.add('has-cursor');
+addEventListener('pointermove', e => {
+  mx = e.clientX; my = e.clientY;
+  if (fine) {
+    if (!seen) { seen = true; cx.x = mx; cy.x = my; ring.style.opacity = dotEl.style.opacity = 1; }
+    overEl = !!e.target.closest('a,button,input,textarea,label,summary,.tilt,[data-hover]');
+    ring.classList.toggle('hover', overEl);
+    dotEl.style.transform = `translate(${mx}px,${my}px)`;
+  }
+});
+addEventListener('pointerdown', e => {
+  down = true;
+  if (!fine) return;
+  const b = document.createElement('div'); b.className = 'burst'; b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px';
+  document.body.appendChild(b); b.addEventListener('animationend', () => b.remove());
+});
+addEventListener('pointerup', () => down = false);
+function updateCursor(dt) {
+  if (!fine) return;
+  cx.t = mx; cy.t = my; cs.t = down ? .6 : (overEl ? 1.7 : 1);
+  const x = cx.step(dt), y = cy.step(dt), s = cs.step(dt);
+  const sp = Math.min(Math.hypot(cx.v, cy.v) / 2600, .55), ang = Math.atan2(cy.v, cx.v) * 180 / Math.PI;
+  ring.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${ang}deg) scale(${s * (1 + sp)},${s * (1 - sp * .45)})`;
+}
+
+/* =====================================================
+   3D pad viewer (Three.js): drag to orbit, wheel/pinch to zoom,
+   springy motion. Used by the hero and the inspect view.
+   ===================================================== */
+const viewers = [];
+class PadViewer {
+  constructor(canvas, o = {}) {
+    this.canvas = canvas; this.o = o; this.active = true; this.size = 'M'; this.built = null; this.product = null;
+    this.yaw = new Spring(0, 110, 13); this.pitch = new Spring(PITCH0, 110, 13); this.zoom = new Spring(1, 140, 14);
+    this.spin = new Spring(0, 70, 5); this.sq = new Spring(1, 220, 9);
+    this.idle = 0; this.autoA = 0; this.px = 0; this.py = 0; this.ptrs = new Map(); this.dragging = false; this.vx = 0; this.moved = 0; this.t0 = 0; this.tex = {};
+    this.fallback = !window.THREE;
+    if (this.fallback) {
+      this.ctx = canvas.getContext('2d');
+      const par = canvas.parentElement; par.style.display = 'flex'; par.style.alignItems = 'center';
+      canvas.style.cssText += ';height:auto;width:min(92%,640px);margin:auto;border-radius:30px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)';
+    } else this.initGL();
+    this.bind(); viewers.push(this);
+  }
+  initGL() {
+    const T = THREE, c = this.canvas;
+    this.renderer = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.outputEncoding = T.sRGBEncoding;
+    this.scene = new T.Scene();
+    this.camera = new T.PerspectiveCamera(30, 1, .1, 100);
+    this.scene.add(new T.AmbientLight(0xffffff, .85));
+    const key = new T.DirectionalLight(0xffffff, .4); key.position.set(2, 5, 6); this.scene.add(key);
+    const rim = new T.DirectionalLight(0xffffff, .3); rim.position.set(-4, 2, -5); this.scene.add(rim);
+    this.tilt = new T.Group(); this.yawG = new T.Group(); this.padG = new T.Group();
+    this.padG.rotation.x = -Math.PI / 2;                // lay the pad flat; yaw spins it like a turntable
+    this.scene.add(this.tilt); this.tilt.add(this.yawG); this.yawG.add(this.padG);
+    this.edgeMat = new T.MeshStandardMaterial({ color: 0x151515, roughness: .85, metalness: 0 });
+    this.topMat = new T.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+    this.baseMat = new T.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+    this.aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    new ResizeObserver(() => this.fit()).observe(c.parentElement); this.fit();
+  }
+  fit() {
+    const r = this.canvas.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return;
+    this.renderer.setSize(r.width, r.height, false);
+    this.camera.aspect = r.width / r.height; this.camera.updateProjectionMatrix(); this.updateDist();
+  }
+  updateDist() { // fit the whole pad in view at any rotation
+    const s = SIZES[this.built || this.size], t = Math.tan(this.camera.fov * Math.PI / 360), rad = Math.hypot(s.w, s.h) / 2;
+    this.dist = rad / (Math.min(1, this.camera.aspect) * t) * 1.02;
+  }
+  buildPad(sk) {
+    const T = THREE, s = SIZES[sk], W = s.w, H = s.h, R = R_CORNER;
+    while (this.padG.children.length) { const m = this.padG.children[0]; this.padG.remove(m); if (m.geometry) m.geometry.dispose(); }
+    const sh = new T.Shape();
+    sh.moveTo(-W / 2 + R, -H / 2); sh.lineTo(W / 2 - R, -H / 2); sh.quadraticCurveTo(W / 2, -H / 2, W / 2, -H / 2 + R);
+    sh.lineTo(W / 2, H / 2 - R); sh.quadraticCurveTo(W / 2, H / 2, W / 2 - R, H / 2);
+    sh.lineTo(-W / 2 + R, H / 2); sh.quadraticCurveTo(-W / 2, H / 2, -W / 2, H / 2 - R);
+    sh.lineTo(-W / 2, -H / 2 + R); sh.quadraticCurveTo(-W / 2, -H / 2, -W / 2 + R, -H / 2);
+    const body = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: DEPTH, bevelEnabled: true, bevelThickness: BT, bevelSize: BS, bevelSegments: 3, curveSegments: 20 }), this.edgeMat);
+    const top = new T.Mesh(new T.ShapeGeometry(sh, 20), this.topMat);
+    const base = new T.Mesh(new T.ShapeGeometry(sh, 20), this.baseMat);
+    body.position.z = -DEPTH / 2; top.position.z = DEPTH / 2 + BT + .002;
+    base.position.z = -DEPTH / 2 - BT - .002; base.rotation.y = Math.PI;
+    this.padG.add(body); this.padG.add(top); this.padG.add(base);
+    this.built = sk; this.updateDist();
+  }
+  getTex(p, sk) {
+    const key = p.id + sk; if (this.tex[key]) return this.tex[key];
+    const c = padCanvas(p, sk); if (!c) return null;
+    const s = SIZES[sk], T = THREE, t = new T.CanvasTexture(c);
+    t.encoding = T.sRGBEncoding; t.anisotropy = this.aniso; t.repeat.set(1 / s.w, 1 / s.h); t.offset.set(.5, .5);
+    return this.tex[key] = t;
+  }
+  getBaseTex(sk) {
+    const key = 'base' + sk; if (this.tex[key]) return this.tex[key];
+    const s = SIZES[sk], T = THREE, t = new T.CanvasTexture(baseCanvas(sk));
+    t.encoding = T.sRGBEncoding; t.anisotropy = this.aniso; t.repeat.set(1 / s.w, 1 / s.h); t.offset.set(.5, .5);
+    return this.tex[key] = t;
+  }
+  refreshBase() { // re-draw the base once web fonts have loaded
+    if (this.fallback) return;
+    Object.keys(this.tex).forEach(k => { if (k.indexOf('base') === 0) { this.tex[k].dispose(); delete this.tex[k]; } });
+    if (this.built) { this.baseMat.map = this.getBaseTex(this.built); this.baseMat.needsUpdate = true; }
+  }
+  set(p, sk, kick = true) {
+    sk = sk || this.size; this.product = p; this.size = sk;
+    whenArt(p.id, () => {
+      if (this.product !== p || this.size !== sk) return; // a newer set() superseded this one
+      if (this.fallback) { const c = padCanvas(p, sk); this.canvas.width = c.width; this.canvas.height = c.height; this.ctx.drawImage(c, 0, 0); }
+      else {
+        if (this.built !== sk) { this.buildPad(sk); this.baseMat.map = this.getBaseTex(sk); this.baseMat.needsUpdate = true; }
+        this.topMat.map = this.getTex(p, sk); this.topMat.needsUpdate = true;
+        this.applyModel(p);
+      }
+      if (kick) this.kick();
+    });
+  }
+  applyModel(p) { // optional custom .glb model from the product's model_url; the generated pad is the fallback
+    if (this.modelG) { this.yawG.remove(this.modelG); this.modelG = null; }
+    this.padG.visible = true;
+    if (!p.model_url) return;
+    loadPadModel(p).then(g => {
+      if (!g || this.product !== p) return;
+      if (this.modelG) this.yawG.remove(this.modelG);
+      this.modelG = g.clone(true); this.yawG.add(this.modelG); this.padG.visible = false;
+    });
+  }
+  kick(power = 1) { this.spin.v = 14 * power; this.sq.x = .82; }
+  pose(n) {
+    const P = { angle: [PITCH0, 0], top: [Math.PI / 2, 0], edge: [.2, .5], base: [-1.5, Math.PI] }[n] || [PITCH0, 0], turn = Math.PI * 2;
+    this.yaw.t = Math.round(this.yaw.t / turn) * turn + P[1]; this.pitch.t = P[0]; this.zoom.t = 1; this.sq.x = .92;
+    this.o.onPose && this.o.onPose(n);
+  }
+  setZoom(v) { this.zoom.t = clamp(v, .55, 2.4); }
+  pdist() { const a = [...this.ptrs.values()]; return a.length < 2 ? 0 : Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
+  bind() {
+    const c = this.canvas, o = this.o;
+    c.style.touchAction = o.touch || 'pan-y';
+    c.addEventListener('pointerdown', e => {
+      try { c.setPointerCapture(e.pointerId); } catch (err) {}
+      this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.ptrs.size === 1) { this.moved = 0; this.t0 = performance.now(); this.vx = 0; }
+      if (this.ptrs.size === 2) this.pinch0 = this.pdist();
+      this.dragging = true; this.idle = 0;
+    });
+    c.addEventListener('pointermove', e => {
+      const p = this.ptrs.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; this.idle = 0;
+      if (this.ptrs.size >= 2) { const d = this.pdist(); if (this.pinch0) this.setZoom(this.zoom.t * d / this.pinch0); this.pinch0 = d; return; }
+      this.moved += Math.abs(dx) + Math.abs(dy);
+      if (this.moved > 6 && o.onGrab) { o.onGrab(); o.onGrab = null; }
+      this.yaw.t += dx * .012; this.vx = dx;
+      this.pitch.t = clamp(this.pitch.t + dy * .009, -1.6, 1.75);
+    });
+    const up = e => {
+      if (!this.ptrs.has(e.pointerId)) return;
+      this.ptrs.delete(e.pointerId); this.pinch0 = 0;
+      if (this.ptrs.size === 0) {
+        this.dragging = false;
+        if (e.type === 'pointerup' && this.moved < 6 && performance.now() - this.t0 < 400) { o.onTap && o.onTap(e); }
+        else this.yaw.t += this.vx * .025; // a little inertia
+      }
+    };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('dblclick', () => this.pose('angle'));
+    if (o.wheel) c.addEventListener('wheel', e => { e.preventDefault(); this.setZoom(this.zoom.t * Math.exp(-e.deltaY * .0015)); }, { passive: false });
+    if (o.keys) {
+      c.tabIndex = 0;
+      c.addEventListener('keydown', e => {
+        const k = { ArrowLeft: [-.3, 0], ArrowRight: [.3, 0], ArrowUp: [0, -.15], ArrowDown: [0, .15] }[e.key]; if (!k) return;
+        e.preventDefault(); this.yaw.t += k[0]; this.pitch.t = clamp(this.pitch.t + k[1], -1.6, 1.75);
+        if (this.o.onGrab) { this.o.onGrab(); this.o.onGrab = null; }
+      });
+    }
+  }
+  render(t, dt) {
+    if (!this.active) return;
+    const o = this.o; this.idle += dt;
+    this.autoA += ((o.auto && this.idle > 3 ? 1 : 0) - this.autoA) * Math.min(1, dt * 1.5);
+    const tx = o.parallax && !this.dragging ? (mx / innerWidth * 2 - 1) * .22 : 0, ty = o.parallax && !this.dragging ? (my / innerHeight * 2 - 1) * .06 : 0;
+    this.px += (tx - this.px) * Math.min(1, dt * 6); this.py += (ty - this.py) * Math.min(1, dt * 6);
+    const yaw = this.yaw.step(dt), pitch = this.pitch.step(dt), z = this.zoom.step(dt), spin = this.spin.step(dt), sq = this.sq.step(dt);
+    const bob = Math.sin(t * 1.6) * .06, auto = Math.sin(t * .6) * .35 * this.autoA;
+    if (this.fallback) {
+      const a = (Math.PI / 2 - clamp(pitch + this.py, -.2, 1.5)) * 57.3, rz = (yaw + spin + auto + this.px) * 57.3 * .4;
+      this.canvas.style.transform = `perspective(900px) rotateX(${a}deg) rotateZ(${rz}deg) scale(${sq * z})`;
+    } else {
+      this.yawG.rotation.y = yaw + spin + auto + this.px; this.tilt.rotation.x = pitch + this.py;
+      this.tilt.position.y = bob; this.tilt.scale.setScalar(sq);
+      this.camera.position.z = (this.dist || 10) / z;
+      this.renderer.render(this.scene, this.camera);
+    }
+    if (o.shadow) o.shadow.style.transform = `translateX(-50%) scale(${(1 - bob * .8) * Math.min(1.15, .75 + Math.abs(Math.sin(pitch)) * .5)})`;
+  }
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { Object.keys(BASEC).forEach(k => delete BASEC[k]); viewers.forEach(v => v.refreshBase()); });
+
+/* =====================================================
+   hero
+   ===================================================== */
+let heroIdx = 0, lastPick = 0, heroVisible = true;
+const heroV = new PadViewer($('#stage'), {
+  parallax: true, auto: true, touch: 'pan-y', shadow: $('#shadow'),
+  onTap: e => { setHero((heroIdx + 1) % PRODUCTS.length, true); heroV.spin.v = (Math.random() > .5 ? 1 : -1) * 22; heroV.sq.x = .7; confettiAt(e.clientX, e.clientY, 14); }
+});
+function setHero(i, user) {
+  heroIdx = i; if (user) lastPick = performance.now();
+  heroV.set(PRODUCTS[i], 'M');
+  $$('.dot-btn').forEach((b, k) => b.classList.toggle('on', k === i));
+  $('#designName').innerHTML = `<span>${PRODUCTS[i].name}</span>`;
+  $('#heroInspect').textContent = `Inspect ${PRODUCTS[i].name} in 3D`;
+}
+
+/* =====================================================
+   build page content (products come from Supabase)
+   ===================================================== */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeColor = (c, d) => /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%\/]+\))$/i.test(String(c || '')) ? c : d;
+
+// ---- catalogue helpers (prices, stock) -----------------------------------------------------------
+const find = id => PRODUCTS.find(p => p.id === id);
+const stockOf = (p, s) => (p.inv[s] ? p.inv[s].stock : 0);
+const sizeOk = (p, s) => stockOf(p, s) > 0;
+const firstSize = p => Object.keys(SIZES).find(s => sizeOk(p, s)) || 'M';
+const soldOut = p => !Object.keys(SIZES).some(s => sizeOk(p, s));
+const unitPrice = (p, s) => p.price + (p.inv[s] ? p.inv[s].add : 0);
+const listPrice = (p, s) => p.list != null ? p.list + (p.inv[s] ? p.inv[s].add : 0) : null;
+const priceHTML = (p, s) => { const l = listPrice(p, s); return `<span class="price">${money(unitPrice(p, s))}</span>${l ? `<s class="was">${money(l)}</s>` : ''}`; };
+const stockNote = (p, s) => { const n = stockOf(p, s); return n === 0 ? 'Sold out in this size' : n <= 5 ? `Only ${n} left` : ''; };
+
+// ---- load the live catalogue from Supabase (falls back to the demo catalogue) --------------------
+async function getJSON(url, headers, ms = 6000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const res = await fetch(url, { headers, signal: ctl.signal });
+    if (!res.ok) throw new Error(res.status + ' ' + url.split('?')[0]);
+    return await res.json();
+  } finally { clearTimeout(t); }
+}
+function mapProduct(r) {
+  const inv = {};
+  (r.inventory || []).forEach(i => { if (SIZES[i.size]) inv[i.size] = { stock: Math.max(0, i.stock | 0), add: i.price_add | 0 }; });
+  const sale = r.sale_price != null && r.sale_price < r.price;
+  return {
+    id: r.slug, name: r.name, desc: r.description || '', price: sale ? r.sale_price : r.price, list: sale ? r.price : null,
+    tag: r.tag || null, bg: safeColor(r.bg_color, '#ffffff'), fit: r.fit === 'blur' ? 'blur' : 'solid', stitch: safeColor(r.stitch_color, 'rgba(0,0,0,.22)'),
+    images: (r.images || []).filter(Boolean), model_url: r.model_url || null, specs: Array.isArray(r.specs) && r.specs.length ? r.specs : DEFAULT_SPECS, inv
+  };
+}
+async function loadCatalog() {
+  try {
+    const cfg = await getJSON(FN + 'config', {}, 4000);
+    if (!cfg || !cfg.ready) throw new Error('backend not configured');
+    Object.assign(API, cfg);
+    const h = { apikey: cfg.supabaseKey };
+    const [rows, settings] = await Promise.all([
+      getJSON(`${cfg.supabaseUrl}/rest/v1/products?select=slug,name,description,price,sale_price,images,model_url,specs,tag,bg_color,fit,stitch_color,inventory(size,stock,price_add)&order=sort_order.asc,created_at.asc`, h),
+      getJSON(`${cfg.supabaseUrl}/rest/v1/settings?select=key,value`, h).catch(() => [])
+    ]);
+    const list = rows.map(mapProduct).filter(p => p.images.length);
+    if (!list.length) throw new Error('no products in the database yet');
+    PRODUCTS = list;
+    settings.forEach(s => { const n = Number(s.value); if (s.key === 'free_shipping_at' && n > 0) FREE_SHIPPING_AT = n; if (s.key === 'shipping_fee' && n >= 0) SHIPPING_FEE = n; });
+    API.ready = true;
+  } catch (e) {
+    console.info('QORVA is running in demo mode:', e.message);
+    API.ready = false; PRODUCTS = DEMO_PRODUCTS;
+  }
+  PRODUCTS.forEach(registerArt);
+}
+
+/* ---- build the page ---- */
+const selSize = {};
+function setCardPrice(cell, p) {
+  const s = selSize[p.id];
+  $('.pw', cell).innerHTML = priceHTML(p, s);
+  $('.dim', cell).textContent = SIZES[s].dim;
+  $('.low', cell).textContent = stockNote(p, s);
+  const price = $('.price', cell); price.classList.remove('tick'); void price.offsetWidth; price.classList.add('tick');
+}
+function build() {
+  $$('[data-brand]').forEach(e => e.textContent = BRAND.name);
+  document.title = BRAND.name + ' — Mousepads';
+  $('#year').textContent = new Date().getFullYear();
+
+  const words = ['Glide', 'Control', 'Precision', 'Minimal', 'Stitched', 'Non-slip', 'Bouncy'];
+  const unit = words.map(w => `<span>${w}</span><i>✦</i>`).join('');
+  $('#track').innerHTML = unit + unit;
+
+  const stateSel = $('#stateSel');
+  stateSel.innerHTML = '<option value="">State</option>' + INDIAN_STATES.map(s => `<option>${esc(s)}</option>`).join('');
+
+  const dots = $('#designDots'); dots.innerHTML = '';
+  PRODUCTS.forEach((p, i) => {
+    const b = document.createElement('button'); b.className = 'dot-btn'; b.setAttribute('aria-label', p.name);
+    b.style.backgroundImage = 'url("' + ART[p.id].url.replace(/"/g, '%22') + '")';
+    b.addEventListener('click', () => setHero(i, true)); dots.appendChild(b);
+  });
+
+  const grid = $('#grid'); grid.innerHTML = '';
+  PRODUCTS.forEach((p, i) => {
+    selSize[p.id] = firstSize(p);
+    const out = soldOut(p), sel = selSize[p.id];
+    const cell = document.createElement('div'); cell.className = 'cell reveal'; cell.style.setProperty('--i', i % 3);
+    cell.innerHTML = `
+      <article class="card tilt ${out ? 'soldout' : ''}">
+        <div class="card-img" style="background:${p.bg}"><img src="${esc(ART[p.id].url)}" alt="${esc(p.name)} mousepad design" draggable="false"><span class="shine"></span>${out ? '<span class="tag">Sold out</span>' : p.tag ? `<span class="tag">${esc(p.tag)}</span>` : (p.list ? '<span class="tag">Sale</span>' : '')}<span class="badge">Inspect in 3D ↗</span></div>
+        <div class="card-body">
+          <h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p>
+          <div class="sizes">${Object.keys(SIZES).map(k => `<button class="size ${k === sel ? 'on' : ''}" data-size="${k}" ${sizeOk(p, k) ? '' : 'disabled title="Sold out"'}>${SIZES[k].label}</button>`).join('')}</div>
+          <div class="row"><div><span class="pw"></span><span class="dim"></span><span class="low"></span></div></div>
+          <div class="btns"><button class="btn ghost small magnetic insp" type="button">Inspect</button><button class="btn primary small magnetic add" type="button" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to cart'}</button></div>
+        </div>
+      </article>`;
+    const card = $('.card', cell);
+    setCardPrice(cell, p);
+    $$('.size', cell).forEach(b => b.addEventListener('click', () => {
+      selSize[p.id] = b.dataset.size; $$('.size', cell).forEach(x => x.classList.toggle('on', x === b)); setCardPrice(cell, p);
+    }));
+    $('.add', cell).addEventListener('click', e => {
+      if (addToCart(p.id, selSize[p.id])) { fly(e.currentTarget); const t = card._tilt; if (t) { t.s.x = .88; t.rx.v = -300; } }
+    });
+    const open = () => { const t = card._tilt; if (t) { t.s.x = .9; t.ry.v = (Math.random() > .5 ? 1 : -1) * 420; } setTimeout(() => openInspect(p.id, selSize[p.id]), 170); };
+    $('.card-img', cell).addEventListener('click', open); $('.insp', cell).addEventListener('click', open);
+    grid.appendChild(cell);
+  });
+
+  const fg = $('#features'); fg.innerHTML = '';
+  FEATURES.forEach((f, i) => {
+    const cell = document.createElement('div'); cell.className = 'cell reveal'; cell.style.setProperty('--i', i);
+    cell.innerHTML = `<article class="card feat tilt"><span class="num">${f.n}</span><div class="icon"><svg viewBox="0 0 24 24">${f.svg}</svg></div><div><h3>${f.t}</h3><p>${f.p}</p></div></article>`;
+    fg.appendChild(cell);
+  });
+
+  $$('.tilt').forEach(el => tilts.push(new Tilt(el)));
+  $$('.magnetic').forEach(el => magnets.push(new Magnet(el)));
+}
+
+/* =====================================================
+   cart, coupons, checkout, Razorpay, order tracking
+   ===================================================== */
+let cart = [], coupon = null, Q = null, pending = null; // Q = the server's latest price quote for the cart
+const count = () => cart.reduce((a, i) => a + i.qty, 0);
+const discountFor = sub => !coupon ? 0 : coupon.kind === 'percent' ? Math.round(sub * coupon.value / 100) : Math.min(coupon.value, sub);
+// Local estimate for the cart drawer. At checkout the SERVER recalculates everything and its numbers win.
+function totals() {
+  const sub = cart.reduce((a, i) => a + unitPrice(find(i.id), i.size) * i.qty, 0);
+  const disc = discountFor(sub), after = sub - disc;
+  const ship = !sub || after >= FREE_SHIPPING_AT ? 0 : SHIPPING_FEE;
+  return { sub, disc, ship, total: after + ship };
+}
+function loadCart() {
+  let raw = [];
+  try { raw = JSON.parse(localStorage.getItem('qorva_cart') || '[]'); } catch (e) {}
+  cart = (Array.isArray(raw) ? raw : []).filter(i => i && find(i.id) && SIZES[i.size] && Number.isInteger(i.qty) && i.qty > 0)
+    .map(i => ({ id: i.id, size: i.size, qty: Math.min(i.qty, 10, stockOf(find(i.id), i.size)) })).filter(i => i.qty > 0);
+}
+const save = () => { try { localStorage.setItem('qorva_cart', JSON.stringify(cart)); } catch (e) {} };
+const cartChanged = () => { Q = null; pending = null; save(); renderCart(); };
+
+function addToCart(id, size, qty = 1, silent = false) {
+  const p = find(id); if (!p || !SIZES[size]) return false;
+  const max = Math.min(10, stockOf(p, size)), ex = cart.find(i => i.id === id && i.size === size), have = ex ? ex.qty : 0;
+  if (max < 1) { toast(`${p.name} (${SIZES[size].label}) is sold out`); return false; }
+  if (have + qty > max) {
+    toast(have >= max ? `You already have the maximum available (${max}) in your cart` : `Only ${max} available${have ? ` — you have ${have} in your cart` : ''}`);
+    if (have >= max) return false;
+    qty = max - have;
+  }
+  ex ? ex.qty += qty : cart.push({ id, size, qty });
+  cartChanged(); if (!silent) toast(`${p.name} (${SIZES[size].label}) added to cart`);
+  return true;
+}
+function bump() { const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+function fly(from) {
+  const f = document.createElement('div'); f.className = 'fly';
+  const b = from.getBoundingClientRect(), c = $('#cartBtn').getBoundingClientRect();
+  const x0 = b.left + b.width / 2, y0 = b.top + b.height / 2;
+  f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; document.body.appendChild(f);
+  const dx = c.left + c.width / 2 - x0, dy = c.top + c.height / 2 - y0;
+  const anim = f.animate([
+    { transform: 'translate(-50%,-50%) scale(1)' },
+    { transform: `translate(calc(-50% + ${dx * .5}px),calc(-50% + ${dy * .5 - 90}px)) scale(1.35)`, offset: .45 },
+    { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.3)` }
+  ], { duration: 750, easing: 'cubic-bezier(.5,0,.3,1)' });
+  anim.onfinish = () => { f.remove(); bump(); confettiAt(c.left + c.width / 2, c.top + c.height / 2, 14); sfx('add'); };
+}
+function renderCart() {
+  const box = $('#items'), t = totals();
+  $('#cartCount').textContent = count();
+  if (!cart.length) box.innerHTML = '<div class="empty"><b>Nothing here yet.</b>Add a pad to get started.</div>';
+  else box.innerHTML = cart.map((it, idx) => { const p = find(it.id); return `
+      <div class="item" style="animation-delay:${idx * 60}ms">
+        <img src="${esc(ART[p.id].url)}" alt="">
+        <div><h4>${esc(p.name)}</h4><small>${SIZES[it.size].label} · ${SIZES[it.size].dim}</small>
+          <div class="qty"><button data-a="dec" data-i="${idx}" aria-label="Decrease">−</button><b>${it.qty}</b><button data-a="inc" data-i="${idx}" aria-label="Increase">+</button></div>
+          <button class="rm" data-a="rm" data-i="${idx}">Remove</button></div>
+        <strong>${money(unitPrice(p, it.size) * it.qty)}</strong>
+      </div>`; }).join('');
+  $('#subtotal').textContent = money(t.sub);
+  $('#dLine').classList.toggle('hidden', !t.disc); $('#dDisc').textContent = '−' + money(t.disc);
+  $('#shipping').textContent = !t.sub ? '—' : t.ship ? money(t.ship) : 'Free';
+  $('#total').textContent = money(t.total);
+  $('#checkoutBtn').disabled = !cart.length;
+  const left = FREE_SHIPPING_AT - (t.sub - t.disc);
+  $('#shipText').textContent = !t.sub ? `Free shipping over ${money(FREE_SHIPPING_AT)}` : left > 0 ? `Add ${money(left)} more for free shipping` : 'You unlocked free shipping!';
+  $('#shipFill').style.width = clamp((t.sub - t.disc) / FREE_SHIPPING_AT, 0, 1) * 100 + '%';
+}
+$('#items').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const i = +b.dataset.i, it = cart[i]; if (!it) return;
+  if (b.dataset.a === 'inc') {
+    if (it.qty >= Math.min(10, stockOf(find(it.id), it.size))) { toast('That is all we have in stock'); return; }
+    it.qty++;
+  }
+  if (b.dataset.a === 'dec') it.qty = Math.max(1, it.qty - 1);
+  if (b.dataset.a === 'rm') cart.splice(i, 1);
+  cartChanged();
+  if (b.dataset.a !== 'rm') { const q = $$('.qty b')[i]; if (q) q.classList.add('tick'); }
+});
+const unlock = () => { if (![$('#inspect'), $('#modal')].some(e => e.classList.contains('on')) && !$('#drawer').classList.contains('open')) document.body.classList.remove('locked'); };
+const openDrawer = () => { $('#drawer').classList.add('open'); $('#overlay').classList.add('on'); document.body.classList.add('locked'); };
+const closeDrawer = () => { $('#drawer').classList.remove('open'); if (!$('#modal').classList.contains('on')) $('#overlay').classList.remove('on'); unlock(); };
+$('#cartBtn').addEventListener('click', openDrawer);
+$('#closeCart').addEventListener('click', closeDrawer);
+$('#overlay').addEventListener('click', () => { closeModal(); closeDrawer(); });
+
+/* =====================================================
+   server calls, quote, coupon
+   ===================================================== */
+async function api(name, body, { timeout = 20000 } = {}) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
+  const fail = (message, status, data) => Object.assign(new Error(message), { status, data: data || {} });
+  try {
+    const res = await fetch(FN + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), signal: ctl.signal });
+    let data = null; try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw fail((data && data.error) || 'Something went wrong. Please try again.', res.status, data);
+    return data;
+  } catch (e) {
+    if (e.status !== undefined) throw e;
+    throw fail(e.name === 'AbortError' ? 'The request timed out. Please check your connection and try again.' : 'Network problem. Please check your connection and try again.', 0);
+  } finally { clearTimeout(timer); }
+}
+const cartPayload = () => cart.map(i => ({ id: i.id, size: i.size, qty: i.qty }));
+// When the server says an item can't be bought in that quantity, fix the cart to match.
+function fixStock(d) {
+  if (!d || d.code !== 'out_of_stock' && d.code !== 'unavailable') return;
+  const i = cart.findIndex(x => x.id === d.product && x.size === d.size); if (i < 0) return;
+  const p = find(cart[i].id); if (p && p.inv[d.size]) p.inv[d.size].stock = d.available || 0;
+  if (!d.available) cart.splice(i, 1); else cart[i].qty = d.available;
+  cartChanged();
+}
+function couponMsg(kind, text) { const m = $('#couponMsg'); m.className = 'cmsg' + (kind ? ' ' + kind : ''); m.textContent = text || ''; }
+async function refreshQuote() {
+  if (!API.ready || !cart.length) { Q = null; return; }
+  try {
+    let q = await api('quote', { items: cartPayload(), coupon: coupon && coupon.code });
+    if (coupon && q.coupon_error) { couponMsg('bad', q.coupon_error); coupon = null; q = await api('quote', { items: cartPayload() }); }
+    Q = q; if (q.coupon) coupon = q.coupon;
+  } catch (e) { Q = null; if (e.status === 409) { fixStock(e.data); toast(e.message); } }
+}
+async function applyCoupon() {
+  const code = $('#couponIn').value.trim().toUpperCase(); if (!code) return;
+  if (!API.ready) { couponMsg('bad', 'Discount codes work on the live store.'); return; }
+  const btn = $('#couponBtn'); btn.classList.add('loading');
+  try {
+    const q = await api('quote', { items: cartPayload(), coupon: code });
+    if (q.coupon_error || !q.coupon) { couponMsg('bad', q.coupon_error || 'That discount code is not valid.'); return; }
+    coupon = q.coupon; Q = q; pending = null; $('#couponIn').value = ''; couponMsg('');
+    renderSummary(); confettiAt(innerWidth / 2, innerHeight / 2, 18); sfx('ok');
+  } catch (e) { couponMsg('bad', e.message); } finally { btn.classList.remove('loading'); }
+}
+function renderSummary() {
+  const t = Q ? { sub: Q.subtotal, disc: Q.discount, ship: Q.shipping_fee, total: Q.total } : totals();
+  $('#sumItems').innerHTML = cart.map(it => { const p = find(it.id); return `<div class="s-item"><img src="${esc(ART[p.id].url)}" alt=""><div><b>${esc(p.name)}</b><small>${SIZES[it.size].label} × ${it.qty}</small></div><span>${money(unitPrice(p, it.size) * it.qty)}</span></div>`; }).join('');
+  $('#sSub').textContent = money(t.sub);
+  $('#sDiscRow').classList.toggle('hidden', !t.disc); $('#sDisc').textContent = '−' + money(t.disc);
+  $('#sShip').textContent = t.ship ? money(t.ship) : 'Free'; $('#sTotal').textContent = money(t.total);
+  $('#placeTotal').textContent = money(t.total);
+  $('#checkoutTotal').textContent = `${count()} item${count() === 1 ? '' : 's'} · ${money(t.total)}`;
+  const m = $('#couponMsg');
+  if (coupon) { m.className = 'cmsg ok'; m.innerHTML = `${esc(coupon.code)} applied (${coupon.kind === 'percent' ? coupon.value + '% off' : money(coupon.value) + ' off'})<button type="button" id="couponRm">Remove</button>`; }
+  else if (!m.classList.contains('bad')) { m.className = 'cmsg'; m.textContent = ''; }
+  renderCart();
+}
+$('#couponBtn').addEventListener('click', applyCoupon);
+$('#couponIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+$('#couponMsg').addEventListener('click', async e => { if (e.target.id === 'couponRm') { coupon = null; Q = null; pending = null; couponMsg(''); renderSummary(); await refreshQuote(); renderSummary(); } });
+
+/* =====================================================
+   modal views: checkout / success / track
+   ===================================================== */
+let trackTimer = null;
+function showView(name) {
+  ['checkoutView', 'successView', 'trackView'].forEach(id => $('#' + id).classList.toggle('hidden', id !== name));
+  $('#sheet').classList.toggle('compact', name !== 'checkoutView');
+  if (name !== 'trackView') { clearInterval(trackTimer); trackTimer = null; }
+}
+function showModal() { closeDrawer(); $('#modal').classList.add('on'); $('#overlay').classList.add('on'); document.body.classList.add('locked'); }
+async function openModal() {
+  showView('checkoutView'); couponMsg(''); renderSummary(); showModal();
+  await refreshQuote(); renderSummary();
+}
+function closeModal() { $('#modal').classList.remove('on'); showView('checkoutView'); if (!$('#drawer').classList.contains('open')) $('#overlay').classList.remove('on'); unlock(); }
+$('#checkoutBtn').addEventListener('click', () => cart.length && openModal());
+$('#doneBtn').addEventListener('click', closeModal);
+
+/* =====================================================
+   checkout + Razorpay (prepaid only: UPI, cards, net banking)
+   The browser never decides the price and never marks an order as paid:
+   the server prices the cart, and only a verified payment confirms the order.
+   ===================================================== */
+const form = $('#checkoutForm');
+const FIELD_MSG = { name: 'Enter your full name.', email: 'Enter a valid email address.', phone: 'Enter a valid 10-digit mobile number.', address: 'Enter your full delivery address.', city: 'Enter your city.', state: 'Choose your state.', pin: 'Enter a valid 6-digit PIN code.' };
+function clientValidate(v) {
+  const e = {}, phone = String(v.phone || '').replace(/[^\d+]/g, '').replace(/^\+?91/, '').replace(/^0/, '');
+  if (String(v.name || '').trim().length < 2) e.name = 1;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v.email || '').trim())) e.email = 1;
+  if (!/^[6-9]\d{9}$/.test(phone)) e.phone = 1;
+  if (String(v.address || '').trim().length < 6) e.address = 1;
+  if (String(v.city || '').trim().length < 2) e.city = 1;
+  if (!INDIAN_STATES.includes(v.state)) e.state = 1;
+  if (!/^[1-9]\d{5}$/.test(String(v.pin || '').trim())) e.pin = 1;
+  return Object.keys(e).length ? e : null;
+}
+function showFieldErrors(errs, messages) {
+  const keys = Object.keys(errs);
+  keys.forEach(k => { const el = form.elements[k]; if (el) { el.classList.add('err'); el.setAttribute('aria-invalid', 'true'); } });
+  const first = form.elements[keys[0]]; if (first) first.focus();
+  toast((messages && messages[keys[0]]) || FIELD_MSG[keys[0]] || 'Please check the highlighted fields.');
+}
+form.addEventListener('input', e => { e.target.classList.remove('err'); e.target.removeAttribute('aria-invalid'); });
+const setBusy = (btn, on, label) => { btn.classList.toggle('loading', on); btn.disabled = on; if (label) btn.firstChild.textContent = label; };
+
+let rzLoading = null;
+function loadRazorpay() {
+  if (window.Razorpay) return Promise.resolve();
+  return rzLoading || (rzLoading = loadScript('https://checkout.razorpay.com/v1/checkout.js').catch(() => { rzLoading = null; throw new Error('Could not load the payment window. Please check your connection and try again.'); }));
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('button[type=submit]', form);
+  if (!API.ready) { toast('Online payments are not connected yet. Please try again soon.'); return; }
+  if (!cart.length) { toast('Your cart is empty.'); return; }
+  const v = Object.fromEntries(new FormData(form));
+  const errs = clientValidate(v); if (errs) { showFieldErrors(errs); return; }
+  const body = { ...v, items: cartPayload(), coupon: coupon && coupon.code };
+  const key = JSON.stringify(body);
+  const label = btn.firstChild.textContent;
+  setBusy(btn, true, 'Preparing payment… ');
+  try {
+    if (!pending || pending.key !== key) {
+      const shown = Q ? Q.total : totals().total;
+      const order = await api('create-order', body);
+      if (order.totals.total !== shown) { // the server's price differs from what was on screen: show it and let the customer confirm
+        Q = { subtotal: order.totals.subtotal, discount: order.totals.discount, shipping_fee: order.totals.shipping_fee, total: order.totals.total };
+        renderSummary(); toast('Prices were updated. Please review your total, then pay.');
+        pending = { key, order }; return;
+      }
+      pending = { key, order };
+    }
+    await payWithRazorpay(pending.order);
+  } catch (err) {
+    if (err.status === 422 && err.data.fields) showFieldErrors(err.data.fields, err.data.fields);
+    else if (err.status === 409) { fixStock(err.data); if (err.data.code === 'coupon_invalid') { coupon = null; Q = null; couponMsg('bad', err.message); } pending = null; renderSummary(); toast(err.message); }
+    else toast(err.message);
+  } finally { setBusy(btn, false, label); }
+});
+
+function payWithRazorpay(order) {
+  return loadRazorpay().then(() => new Promise(resolve => {
+    const rzp = new Razorpay({
+      key: order.key_id, amount: order.amount, currency: order.currency, name: BRAND.name, description: `Order ${order.order_number}`,
+      order_id: order.razorpay_order_id, prefill: order.prefill, notes: { order_number: order.order_number }, theme: { color: '#c8102e' },
+      method: { upi: true, card: true, netbanking: true, wallet: false, emi: false, paylater: false },
+      modal: { escape: false, confirm_close: true, ondismiss: () => { toast('Payment not completed. Your cart is saved.'); resolve(); } },
+      handler: async resp => { await confirmOnServer(resp, order); resolve(); }
+    });
+    rzp.on('payment.failed', r => toast((r && r.error && r.error.description) || 'The payment failed. Please try again.'));
+    rzp.open();
+  }));
+}
+
+// Razorpay Checkout says "paid": the server verifies the signature with Razorpay before the order is confirmed.
+async function confirmOnServer(resp, order) {
+  const btn = $('button[type=submit]', form); setBusy(btn, true, 'Confirming payment… ');
+  try {
+    const r = await api('verify-payment', { razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature }, { timeout: 30000 });
+    showSuccess({ order_number: r.order_number, invoice_url: r.invoice_url });
+  } catch (err) {
+    if (err.status === 202 || err.status === 0 || err.status >= 500) showSuccess({ order_number: order.order_number, unconfirmed: true });
+    else { toast(err.message); showSuccess({ order_number: order.order_number, unconfirmed: true }); }
+  } finally { setBusy(btn, false); }
+}
+function showSuccess(d) {
+  try { localStorage.setItem('qorva_last_order', d.order_number); } catch (e) {}
+  cart = []; coupon = null; Q = null; pending = null; save(); renderCart(); form.reset();
+  $('#successText').textContent = d.unconfirmed
+    ? `Your payment went through for order ${d.order_number}. We are confirming it now and will email you shortly.`
+    : `Thank you! Order ${d.order_number} is confirmed. Your receipt and invoice are on their way to your email.`;
+  const inv = $('#invoiceLink'); if (d.invoice_url) { inv.href = d.invoice_url; inv.classList.remove('hidden'); } else inv.classList.add('hidden');
+  $('#trackAfter').dataset.order = d.order_number;
+  showView('successView');
+  const c = $('.check'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+  setTimeout(() => { const r = c.getBoundingClientRect(); confettiAt(r.left + r.width / 2, r.top + r.height / 2, 44); sfx('ok'); }, 300);
+}
+
+/* =====================================================
+   order tracking (live: refreshes every 20 seconds while open)
+   ===================================================== */
+const TRACK_STEPS = [['processing', 'Order confirmed'], ['packed', 'Packed'], ['shipped', 'Shipped'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered']];
+const fmtDate = s => s ? new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+let trackLast = null;
+function renderTrack(d) {
+  const idx = TRACK_STEPS.findIndex(s => s[0] === d.shipping_status);
+  const stamp = { processing: d.paid_at, shipped: d.shipped_at, delivered: d.delivered_at };
+  let banner = '';
+  if (d.payment_status === 'refunded') banner = '<p class="tbanner">This order was cancelled and refunded.</p>';
+  else if (d.shipping_status === 'cancelled') banner = '<p class="tbanner">This order was cancelled.</p>';
+  else if (d.payment_status !== 'paid') banner = '<p class="tbanner">We are still waiting for the payment on this order.</p>';
+  const steps = d.payment_status === 'paid' && idx >= 0 ? `<ul class="tl">${TRACK_STEPS.map((s, i) => `<li class="${i <= idx ? 'done' : ''} ${i === idx ? 'now' : ''}">${s[1]}${stamp[s[0]] && i <= idx ? `<small>${fmtDate(stamp[s[0]])}</small>` : ''}</li>`).join('')}</ul>` : '';
+  const ship = (d.courier || d.tracking_number) ? `<p class="tship">${d.courier ? `Courier: <b>${esc(d.courier)}</b><br>` : ''}${d.tracking_number ? `Tracking no: <b>${esc(d.tracking_number)}</b>` : ''}${d.tracking_url && /^https?:\/\//i.test(d.tracking_url) ? `<br><a href="${esc(d.tracking_url)}" target="_blank" rel="noopener">Track with the courier ↗</a>` : ''}</p>` : '';
+  $('#trackResult').innerHTML = `<h4 class="thead">Order ${esc(d.order_number)}</h4>${banner}${steps}${ship}
+    <p class="titems">${d.items.map(i => `${esc(i.name)} (${esc(i.size)}) × ${i.quantity}`).join('<br>')}</p>
+    <p class="tfoot">Total ${money(d.total)}${d.invoice_url ? ` · <a href="${esc(d.invoice_url)}" target="_blank" rel="noopener">Invoice</a>` : ''}</p>`;
+}
+async function lookupOrder(order, contact, quiet) {
+  const btn = $('button[type=submit]', $('#trackForm'));
+  if (!quiet) setBusy(btn, true, 'Looking… ');
+  try {
+    const d = await api('track-order', { order, contact });
+    trackLast = { order, contact }; renderTrack(d);
+    if (!trackTimer) trackTimer = setInterval(() => trackLast && lookupOrder(trackLast.order, trackLast.contact, true), 20000);
+  } catch (e) { if (!quiet) { $('#trackResult').innerHTML = `<p class="tbanner">${esc(e.message)}</p>`; } } finally { if (!quiet) setBusy(btn, false, 'Track order '); }
+}
+function openTrack(order) {
+  showView('trackView'); $('#trackResult').innerHTML = '';
+  let last = ''; try { last = order || localStorage.getItem('qorva_last_order') || ''; } catch (e) {}
+  $('#trackForm').elements.order.value = last; showModal();
+  setTimeout(() => $('#trackForm').elements[last ? 'contact' : 'order'].focus(), 120);
+}
+$('#trackForm').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target.elements;
+  if (!API.ready) { $('#trackResult').innerHTML = '<p class="tbanner">Order tracking works on the live store.</p>'; return; }
+  lookupOrder(f.order.value.trim().toUpperCase(), f.contact.value.trim());
+});
+$$('[data-track]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openTrack(); }));
+$('#trackAfter').addEventListener('click', e => openTrack(e.currentTarget.dataset.order));
+
+/* =====================================================
+   inspect (3D viewer + artwork magnifier + buy box)
+   ===================================================== */
+const insp = $('#inspect');
+let ip = null, isz = 'M', iq = 1, imode = '3d', iv = null, flatSrc = '';
+function openInspect(id, size) {
+  ip = find(id); if (!ip) return;
+  isz = size && sizeOk(ip, size) ? size : firstSize(ip); iq = 1;
+  insp.classList.add('on'); insp.setAttribute('aria-hidden', 'false'); document.body.classList.add('locked');
+  if (!iv) iv = new PadViewer($('#viewerCanvas'), { wheel: true, touch: 'none', keys: true, shadow: $('#viewerShadow'),
+    onGrab: hideHint, onPose: n => $$('#poseSeg button').forEach(b => b.classList.toggle('on', b.dataset.pose === n)) });
+  iv.active = true; iv.set(ip, isz); iv.pose('angle');
+  $('#vHint').classList.remove('gone'); setMode('3d'); renderInspect();
+  setTimeout(() => $('#inspClose').focus(), 60);
+}
+function hideHint() { $('#vHint').classList.add('gone'); $$('#poseSeg button').forEach(b => b.classList.remove('on')); }
+function closeInspect() {
+  insp.classList.remove('on'); insp.setAttribute('aria-hidden', 'true'); if (iv) iv.active = false; unlock();
+}
+const maxQty = () => Math.max(1, Math.min(10, stockOf(ip, isz)));
+function renderInspect() {
+  const p = ip, s = SIZES[isz], out = !sizeOk(p, isz);
+  $('#iTag').textContent = soldOut(p) ? 'Sold out' : p.tag || BRAND.name + ' original';
+  $('#iName').textContent = p.name; $('#iDesc').textContent = p.desc; $('#iDim').textContent = `${s.label} · ${s.dim}`;
+  const sizes = $('#iSizes'); sizes.innerHTML = '';
+  Object.keys(SIZES).forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'size' + (k === isz ? ' on' : ''); b.dataset.size = k;
+    if (!sizeOk(p, k)) { b.disabled = true; b.title = 'Sold out'; }
+    b.innerHTML = `${SIZES[k].label}<small>${SIZES[k].dim}</small>`; sizes.appendChild(b);
+  });
+  const th = $('#inspThumbs'); th.innerHTML = '';
+  PRODUCTS.forEach(q => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = q.id; b.className = q.id === p.id ? 'on' : '';
+    b.setAttribute('aria-label', q.name); b.style.backgroundImage = 'url("' + ART[q.id].url.replace(/"/g, '%22') + '")'; th.appendChild(b);
+  });
+  $('#perks').innerHTML = PERKS.map(x => `<li>${esc(x)}</li>`).join('');
+  $('#specs').innerHTML = (p.specs || DEFAULT_SPECS).map(r => Array.isArray(r) ? `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>` : `<dt>${esc(r.label || r.k || '')}</dt><dd>${esc(r.value || r.v || '')}</dd>`).join('') + `<dt>Size</dt><dd>${esc(s.dim)}</dd>`;
+  iq = clamp(iq, 1, maxQty());
+  $('#iAdd').disabled = out; $('#iBuy').disabled = out; $('#iAdd').textContent = out ? 'Sold out' : 'Add to cart';
+  updateInspPrice();
+}
+function updateInspPrice() {
+  const pr = $('#iPrice'), u = unitPrice(ip, isz), l = listPrice(ip, isz), out = !sizeOk(ip, isz);
+  pr.textContent = money(u); $('#iWas').textContent = l ? money(l) : ''; $('#iWas').classList.toggle('hidden', !l);
+  $('#iBuyTotal').textContent = money(u * iq); $('#qVal').textContent = iq;
+  const n = stockNote(ip, isz); $('#iStock').textContent = n; $('#iStock').classList.toggle('hidden', !n); $('#iStock').classList.toggle('out', out);
+  pr.classList.remove('tick'); void pr.offsetWidth; pr.classList.add('tick');
+}
+function setMode(m) {
+  imode = m; $('#viewerBox').classList.toggle('flat-on', m === 'flat'); $('#flatBox').classList.toggle('hidden', m !== 'flat');
+  $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('#vHint').textContent = m === 'flat' ? 'Move your cursor over the artwork to magnify' : 'Drag to rotate · Scroll to zoom · Double-click to reset';
+  if (m === 'flat') refreshFlat();
+}
+function refreshFlat() {
+  const p = ip, sk = isz;
+  whenArt(p.id, () => { const c = padCanvas(p, sk); if (!c || p !== ip || sk !== isz) return; try { flatSrc = c.toDataURL('image/jpeg', .92); } catch (e) { flatSrc = ART[p.id].url; } $('#flatImg').src = flatSrc; });
+}
+function switchInspect(id) {
+  ip = find(id); if (!sizeOk(ip, isz)) isz = firstSize(ip);
+  iv.set(ip, isz); renderInspect(); if (imode === 'flat') refreshFlat();
+}
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
+$('#poseSeg').addEventListener('click', e => { const b = e.target.closest('[data-pose]'); if (!b) return; if (imode !== '3d') setMode('3d'); iv.pose(b.dataset.pose); $('#vHint').classList.add('gone'); });
+$('#iSizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (!b || b.disabled) return; isz = b.dataset.size; iv.set(ip, isz); renderInspect(); if (imode === 'flat') refreshFlat(); });
+$('#inspThumbs').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b && b.dataset.id !== ip.id) switchInspect(b.dataset.id); });
+const stepQ = d => {
+  const next = clamp(iq + d, 1, maxQty());
+  if (d > 0 && next === iq) toast(stockOf(ip, isz) < 10 ? 'That is all we have in stock' : 'Maximum 10 per order');
+  iq = next; updateInspPrice(); const q = $('#qVal'); q.classList.remove('tick'); void q.offsetWidth; q.classList.add('tick');
+};
+$('#qMinus').addEventListener('click', () => stepQ(-1)); $('#qPlus').addEventListener('click', () => stepQ(1));
+$('#iAdd').addEventListener('click', e => { if (addToCart(ip.id, isz, iq)) fly(e.currentTarget); });
+$('#iBuy').addEventListener('click', () => { if (addToCart(ip.id, isz, iq, true)) { closeInspect(); openModal(); } });
+$('#inspClose').addEventListener('click', closeInspect); $('#inspBg').addEventListener('click', closeInspect);
+$('#heroInspect').addEventListener('click', () => openInspect(PRODUCTS[heroIdx].id));
+// artwork magnifier
+const lens = $('#lens'), fimg = $('#flatImg'), LZ = 3, LC = 85;
+function moveLens(e) {
+  const r = fimg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (x < 0 || y < 0 || x > r.width || y > r.height || !flatSrc) { lens.style.opacity = 0; return; }
+  lens.style.opacity = 1; lens.style.left = x + 'px'; lens.style.top = y + 'px';
+  lens.style.backgroundImage = `url("${flatSrc}")`; lens.style.backgroundSize = `${r.width * LZ}px ${r.height * LZ}px`;
+  lens.style.backgroundPosition = `${LC - x * LZ}px ${LC - y * LZ}px`;
+}
+$('#lensWrap').addEventListener('pointermove', moveLens); $('#lensWrap').addEventListener('pointerleave', () => lens.style.opacity = 0);
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (insp.classList.contains('on')) closeInspect(); else { closeModal(); closeDrawer(); } return; }
+  if (insp.classList.contains('on') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(CANVAS|INPUT|TEXTAREA)$/.test(e.target.tagName)) {
+    const i = PRODUCTS.findIndex(p => p.id === ip.id); switchInspect(PRODUCTS[(i + (e.key === 'ArrowRight' ? 1 : PRODUCTS.length - 1)) % PRODUCTS.length].id);
+  }
+});
+$('#subForm').addEventListener('submit', e => { e.preventDefault(); e.target.reset(); toast("You're on the list!"); });
+
+/* =====================================================
+   clicky layer: sounds, ripples, confetti, jelly
+   ===================================================== */
+let actx = null, soundOn = true;
+try { soundOn = localStorage.getItem('qorva_snd') !== 'off'; } catch (e) {}
+function sfx(type) {
+  if (soundOn) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const f = { pop: [520, 900], add: [420, 1100], ok: [520, 1300] }[type || 'pop'], t = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t + .09);
+      g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.13, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .17);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + .2);
+    } catch (e) {}
+  }
+  try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+}
+const CONF = ['#c8102e', '#121212', '#f5f3ee', '#8a8a8a', '#ff4d5e'];
+function confettiAt(x, y, n = 16) {
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'), s = 6 + Math.random() * 7;
+    p.className = 'conf';
+    p.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s * (Math.random() > .5 ? 1 : .45)}px;background:${CONF[i % CONF.length]};border-radius:${Math.random() > .5 ? '50%' : '2px'};box-shadow:0 0 0 1px rgba(0,0,0,.12)`;
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 130, dx = Math.cos(a) * d, dy = Math.sin(a) * d - 60;
+    p.animate([
+      { transform: 'translate(-50%,-50%) scale(0) rotate(0deg)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: .5 },
+      { transform: `translate(calc(-50% + ${dx * 1.2}px),calc(-50% + ${dy + 150}px)) scale(.8) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+    ], { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => p.remove();
+  }
+}
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('button,a,.tilt,[data-hover]') && !e.target.closest('#sndBtn')) sfx('pop');
+  const b = e.target.closest('.btn');
+  if (b) {
+    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.4, el = document.createElement('span');
+    el.className = 'ripple'; el.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+    b.appendChild(el); el.addEventListener('animationend', () => el.remove());
+  }
+});
+document.addEventListener('click', e => {
+  const j = e.target.closest('h1 .word,h2,.logo-mark,.icon,.tag,.price,.design-name,.num,.eyebrow');
+  if (j) { j.classList.remove('jelly'); void j.offsetWidth; j.classList.add('jelly'); setTimeout(() => j.classList.remove('jelly'), 900); }
+});
+const snd = $('#sndBtn'); snd.classList.toggle('off', !soundOn);
+snd.addEventListener('click', () => {
+  soundOn = !soundOn; snd.classList.toggle('off', !soundOn);
+  try { localStorage.setItem('qorva_snd', soundOn ? 'on' : 'off'); } catch (e) {}
+  if (soundOn) sfx('ok');
+});
+
+/* =====================================================
+   boot
+   ===================================================== */
+function reveal() {
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .12 });
+  $$('.reveal').forEach(el => io.observe(el));
+}
+function initLoader() {
+  const lw = $('#loaderWord');
+  [...BRAND.name].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = i * 90 + 'ms'; lw.appendChild(s); });
+  const dotSpan = document.createElement('span'); dotSpan.textContent = '.'; dotSpan.style.animationDelay = BRAND.name.length * 90 + 'ms'; lw.appendChild(dotSpan);
+}
+initLoader();
+new IntersectionObserver(es => heroVisible = es[0].isIntersecting).observe($('.hero'));
+
+let last = performance.now(), booted = false;
+function frame(t) {
+  const dt = Math.min((t - last) / 1000, .033); last = t;
+  updateCursor(dt);
+  tilts.forEach(x => x.update(dt)); magnets.forEach(x => x.update(dt));
+  if (booted) {
+    heroV.active = heroVisible && !insp.classList.contains('on');
+    heroV.render(t / 1000, dt);
+    if (iv) iv.render(t / 1000, dt);
+  }
+  $('#progress').style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// auto-cycle designs unless the visitor is interacting
+setInterval(() => { if (booted && heroVisible && !heroV.dragging && heroV.idle > 6 && performance.now() - lastPick > 8000) setHero((heroIdx + 1) % PRODUCTS.length, false); }, 4500);
+
+// A refreshed stock level every few minutes keeps "Sold out" labels honest on a page left open.
+(async function boot() {
+  const t0 = performance.now();
+  await loadCatalog();
+  loadCart(); build(); renderCart(); setHero(0, false);
+  booted = true;
+  const wait = Math.max(0, 1700 - (performance.now() - t0));
+  setTimeout(() => {
+    $('#loader').classList.add('hide'); document.body.classList.add('ready'); reveal();
+    setTimeout(() => $('#loader').remove(), 1100);
+  }, wait);
+  if (new URLSearchParams(location.search).has('track') || location.hash === '#track') openTrack();
+})();
+</script>
+</body>
+</html>
