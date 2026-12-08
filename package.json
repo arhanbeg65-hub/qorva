@@ -1,0 +1,13 @@
+{
+  "name": "qorva-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QORVA mousepad store — static storefront + Netlify Functions + Supabase + Razorpay",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node tests/functions.test.js"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  }
+}
